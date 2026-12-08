@@ -13,8 +13,10 @@ npm test           # kiểm thử phần tính toán (âm lịch, Can Chi, Nạp
 
 ## Triển khai miễn phí
 
-**1. Chơi một mình — GitHub Pages (tự động):** mỗi lần push lên `main`, workflow `.github/workflows/pages.yml`
-chạy test, build và đăng lên `https://<user>.github.io/san-dinh-ngu-hanh/`.
+**1. GitHub Pages:** `npm run deploy:pages` build bản tĩnh và đẩy lên nhánh `gh-pages`
+→ `https://nguyenvoanhduy.github.io/san-dinh-ngu-hanh/` (mặc định chế độ chơi một mình).
+Muốn tự động deploy mỗi lần push: chép `scripts/pages-workflow.yml.example` vào `.github/workflows/pages.yml`
+(cần token GitHub có quyền `workflow`: `gh auth refresh -s workflow`) và đổi nguồn Pages sang *GitHub Actions*.
 
 **2. Nhiều người chơi — Render (gói Free, có WebSocket):**
 
@@ -24,8 +26,7 @@ Render đọc `render.yaml`, build và chạy 1 dịch vụ Node vừa là serve
 nên mở thẳng link `https://<tên>.onrender.com` là chơi chung được. Gói Free ngủ sau ~15 phút không ai vào,
 lần mở đầu tiên sau đó mất ~1 phút để thức dậy.
 
-Muốn bản GitHub Pages cũng chơi chung: vào *Settings → Secrets and variables → Actions → Variables*,
-tạo biến `SERVER_URL` = link Render, rồi chạy lại workflow *Deploy GitHub Pages*.
+Muốn bản GitHub Pages cũng chơi chung: `SERVER_URL=https://<tên>.onrender.com npm run deploy:pages`.
 
 Tự host: `npm run build && npm start` → 1 tiến trình phục vụ cả web lẫn socket.io trên cổng `PORT` (mặc định 3001).
 

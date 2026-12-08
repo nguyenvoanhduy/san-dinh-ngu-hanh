@@ -12,7 +12,8 @@
     "dev:server": "npm -w apps/server run dev",
     "test": "npm -w packages/core run test",
     "build": "npm -w apps/web run build",
-    "start": "npm -w apps/server run start"
+    "start": "npm -w apps/server run start",
+    "deploy:pages": "bash scripts/deploy-pages.sh"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
