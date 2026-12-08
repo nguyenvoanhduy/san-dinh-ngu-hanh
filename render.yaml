@@ -1,0 +1,13 @@
+# Render Blueprint — 1 dịch vụ Node: server socket.io + phục vụ luôn bản build web (apps/web/dist)
+services:
+  - type: web
+    name: san-dinh-ngu-hanh
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
