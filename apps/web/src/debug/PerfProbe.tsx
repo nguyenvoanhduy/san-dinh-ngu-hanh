@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import { GPU, QUALITY } from '../quality';
 
 /** Bật bằng ?debug trên URL: góc dưới phải hiện FPS, số lệnh vẽ, số tam giác */
 export const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug');
@@ -41,7 +42,7 @@ export function PerfProbe() {
       const fps = a.frames / a.t;
       const calls = Math.round(a.calls / a.frames);
       const tris = Math.round(a.tris / a.frames);
-      el.current.textContent = `FPS ${fps.toFixed(0)}  (khung chậm nhất ${(a.worst * 1000).toFixed(0)} ms)\nlệnh vẽ ${calls}  tam giác ${(tris / 1000).toFixed(0)}k (TB/khung)\nDPR ${gl.getPixelRatio().toFixed(2)}`;
+      el.current.textContent = `FPS ${fps.toFixed(0)}  (khung chậm nhất ${(a.worst * 1000).toFixed(0)} ms)\nlệnh vẽ ${calls}  tam giác ${(tris / 1000).toFixed(0)}k (TB/khung)\nDPR ${gl.getPixelRatio().toFixed(2)}  chế độ ${QUALITY}${GPU.software ? '  ⚠ VẼ BẰNG CPU' : ''}\nGPU: ${GPU.renderer.slice(0, 70)}`;
       (window as unknown as { __xmStats: unknown }).__xmStats = { fps, calls, triangles: tris, dpr: gl.getPixelRatio() };
       a.frames = 0;
       a.t = 0;

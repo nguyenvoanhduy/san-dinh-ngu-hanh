@@ -131,15 +131,17 @@ function Atmosphere() {
   return (
     <>
       <Sky sunPosition={[60, 40, 30]} turbidity={5} rayleigh={1.5} mieCoefficient={0.006} mieDirectionalG={0.85} />
-      <fog attach="fog" args={['#d9e6d6', 55, 135]} />
+      <fog attach="fog" args={LOW ? ['#d9e6d6', 28, 68] : ['#d9e6d6', 55, 135]} />
       <hemisphereLight args={['#fff0d6', '#5d7d44', 0.38]} />
       <Sun />
-      <Environment resolution={64} environmentIntensity={0.22}>
-        <Lightformer form="rect" intensity={2.2} color="#fff4e0" position={[0, 8, 0]} rotation-x={Math.PI / 2} scale={[24, 24, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#ffd9a8" position={[10, 4, -6]} rotation-y={-Math.PI / 2} scale={[14, 8, 1]} />
-        <Lightformer form="rect" intensity={0.7} color="#cfe3ff" position={[-10, 3, 6]} rotation-y={Math.PI / 2} scale={[14, 8, 1]} />
-        <Lightformer form="rect" intensity={0.5} color="#9fcf86" position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[30, 30, 1]} />
-      </Environment>
+      {!LOW && (
+        <Environment resolution={64} environmentIntensity={0.22}>
+          <Lightformer form="rect" intensity={2.2} color="#fff4e0" position={[0, 8, 0]} rotation-x={Math.PI / 2} scale={[24, 24, 1]} />
+          <Lightformer form="rect" intensity={1.2} color="#ffd9a8" position={[10, 4, -6]} rotation-y={-Math.PI / 2} scale={[14, 8, 1]} />
+          <Lightformer form="rect" intensity={0.7} color="#cfe3ff" position={[-10, 3, 6]} rotation-y={Math.PI / 2} scale={[14, 8, 1]} />
+          <Lightformer form="rect" intensity={0.5} color="#9fcf86" position={[0, -3, 0]} rotation-x={-Math.PI / 2} scale={[30, 30, 1]} />
+        </Environment>
+      )}
     </>
   );
 }

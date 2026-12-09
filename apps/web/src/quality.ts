@@ -1,12 +1,33 @@
-// Chất lượng đồ họa: "nhẹ" cho điện thoại / máy yếu, "cao" cho máy bàn.
+// Chất lượng đồ họa: "nhẹ" cho điện thoại / máy yếu / trình duyệt vẽ bằng CPU, "cao" cho máy có card đồ họa.
 // Ưu tiên: ?q=low|high trên URL → lựa chọn đã lưu → tự đoán theo thiết bị.
 const KEY = 'xemmenh.quality.v1';
 export type Quality = 'low' | 'high';
+
+/** Tên card đồ họa trình duyệt đang dùng + có phải đang vẽ bằng CPU (không tăng tốc phần cứng) không */
+function probeGpu(): { renderer: string; software: boolean } {
+  try {
+    const c = document.createElement('canvas');
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    if (!gl) return { renderer: 'không có WebGL', software: true };
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    const software = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(renderer);
+    return { renderer, software };
+  } catch {
+    return { renderer: 'không rõ', software: false };
+  }
+}
+
+export const GPU = typeof document !== 'undefined' ? probeGpu() : { renderer: '', software: false };
+/** Trình duyệt đang vẽ 3D bằng CPU → rất chậm, cần bật tăng tốc phần cứng */
+export const SOFTWARE_GL = GPU.software;
 
 function detect(): Quality {
   try {
     const q = new URLSearchParams(location.search).get('q');
     if (q === 'low' || q === 'high') return q;
+    if (SOFTWARE_GL) return 'low';
     const saved = localStorage.getItem(KEY);
     if (saved === 'low' || saved === 'high') return saved;
     const touch = matchMedia('(pointer: coarse)').matches;

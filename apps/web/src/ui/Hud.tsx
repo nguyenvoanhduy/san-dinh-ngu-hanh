@@ -4,7 +4,7 @@ import { useGame } from '../store';
 import { input, playerState } from '../player/playerState';
 import { triggerInteract } from '../interact/registry';
 import { ReadingView } from './ReadingView';
-import { QUALITY, setQuality } from '../quality';
+import { GPU, QUALITY, SOFTWARE_GL, setQuality } from '../quality';
 
 const EMOTES = ['👋', '😂', '❤️', '🎉', '🙏', '😮'];
 
@@ -236,6 +236,37 @@ function Help() {
   );
 }
 
+/** Cảnh báo khi trình duyệt vẽ 3D bằng CPU (tắt tăng tốc phần cứng) → game chỉ vài FPS */
+function SoftwareGlWarning() {
+  const [open, setOpen] = useState(SOFTWARE_GL && !sessionStorage.getItem('xemmenh.swgl.hide'));
+  if (!open) return null;
+  return (
+    <div className="swgl">
+      <b>⚠️ Trình duyệt đang vẽ 3D bằng CPU nên game sẽ rất giật.</b>
+      <ol>
+        <li>
+          Chrome / Edge: mở <b>Cài đặt → Hệ thống</b>, bật <b>“Sử dụng tính năng tăng tốc phần cứng khi có”</b>, rồi khởi động
+          lại trình duyệt.
+        </li>
+        <li>Laptop có 2 card đồ họa: Windows <b>Cài đặt → Hiển thị → Đồ họa</b>, chọn trình duyệt → <b>Hiệu suất cao</b>.</li>
+        <li>
+          Kiểm tra lại ở địa chỉ <code>chrome://gpu</code> (dòng WebGL phải là “Hardware accelerated”).
+        </li>
+      </ol>
+      <small>Đã tự chuyển sang đồ họa nhẹ. Đang dùng: {GPU.renderer}</small>
+      <button
+        className="ghost"
+        onClick={() => {
+          sessionStorage.setItem('xemmenh.swgl.hide', '1');
+          setOpen(false);
+        }}
+      >
+        Đã hiểu
+      </button>
+    </div>
+  );
+}
+
 export function Hud() {
   const online = useGame((s) => s.onlineCount);
   const isTouch = typeof window !== 'undefined' && matchMedia('(pointer: coarse)').matches;
@@ -265,6 +296,7 @@ export function Hud() {
         </>
       )}
       <Help />
+      <SoftwareGlWarning />
     </>
   );
 }

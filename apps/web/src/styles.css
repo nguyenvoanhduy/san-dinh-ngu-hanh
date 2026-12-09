@@ -106,3 +106,7 @@ kbd { background: #fff; border: 1px solid #ccc; border-bottom-width: 3px; border
 .name-suggest button { font-size: 13px; padding: 4px 10px; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 .card.quality { font-size: 13px; color: var(--ink); background: rgba(255, 248, 234, 0.92); }
+.swgl { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 40; width: min(560px, 94vw); background: #fff4d6; border: 2px solid #e6a700; border-radius: 14px; padding: 12px 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); font-size: 14px; }
+.swgl ol { margin: 6px 0; padding-left: 20px; }
+.swgl small { display: block; opacity: 0.7; margin-bottom: 8px; word-break: break-all; }
+.swgl code { background: #fff; padding: 0 4px; border-radius: 4px; }
