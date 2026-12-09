@@ -41,6 +41,11 @@ function detect(): Quality {
 export const QUALITY: Quality = detect();
 export const LOW = QUALITY === 'low';
 
+/** Số phân đoạn hình khối: chế độ nhẹ dùng ~55% (vẫn bo tròn, ít mặt hơn) */
+export function detail(n: number, min = 6): number {
+  return LOW ? Math.max(min, Math.round(n * 0.55)) : n;
+}
+
 /** Đổi chất lượng rồi tải lại trang (hình học được dựng một lần lúc khởi động) */
 export function setQuality(q: Quality) {
   localStorage.setItem(KEY, q);

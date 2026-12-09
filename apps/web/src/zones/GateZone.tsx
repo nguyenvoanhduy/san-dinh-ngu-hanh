@@ -15,6 +15,8 @@ import { capsuleBar, columnGeo, pedestalGeo } from './softGeo';
 import { CurvedRoof } from './softRoof';
 import { HoiAnLantern } from './softLantern';
 import { ThayDo } from './ThayDo';
+import { FarLOD } from '../perf/merge';
+import { LOW } from '../quality';
 
 const RED = '#b3261e';
 const DARK_WOOD = '#4a2b17';
@@ -171,7 +173,13 @@ export function GateZone() {
     <>
       <Gate />
       <group userData={{ noMerge: true }}>
-        <ThayDo reading={reading} />
+        {LOW ? (
+          <FarLOD far={12}>
+            <ThayDo reading={reading} />
+          </FarLOD>
+        ) : (
+          <ThayDo reading={reading} />
+        )}
       </group>
       <Interactable
         id="thay-do"

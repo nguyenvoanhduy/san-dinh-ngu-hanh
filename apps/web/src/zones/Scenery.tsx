@@ -2,7 +2,7 @@
 // đèn lồng tròn Hội An treo trên cột sắt uốn, tường rào bo tròn, hoa, cỏ.
 // Mọi vật lặp lại đều dùng InstancedMesh; vật cản dùng một RigidBody "fixed" duy nhất.
 import { useMemo, useRef } from 'react';
-import { LOW } from '../quality';
+import { LOW, detail } from '../quality';
 import { useFrame } from '@react-three/fiber';
 import { BallCollider, CuboidCollider, RigidBody } from '@react-three/rapier';
 import {
@@ -255,7 +255,7 @@ function Bridge() {
 }
 
 // ---------- Cây cối ----------
-const stoneGeo = new SphereGeometry(0.5, 10, 6);
+const stoneGeo = new SphereGeometry(0.5, detail(10), detail(6, 3));
 const grassMat = mat('#ffffff', { emissive: '#2c4f22', ei: 0.55, rough: 0.9 });
 const DA_TRUNKS = [daTrunkGeo(11), daTrunkGeo(23), daTrunkGeo(37)];
 const frondMat = new MeshStandardMaterial({ color: '#ffffff', roughness: 0.75, side: DoubleSide });

@@ -1,10 +1,11 @@
-import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { LOW } from '../quality';
 import { DEBUG, PerfProbe } from '../debug/PerfProbe';
 import { Color, DirectionalLight, Float32BufferAttribute, Object3D, PlaneGeometry, Vector3 } from 'three';
 import { playerState } from '../player/playerState';
-import { AutoMerge } from '../perf/merge';
+import { AutoMerge, FarLOD } from '../perf/merge';
+import { LiteMaterials } from '../perf/LiteMaterials';
 import { useGame } from '../store';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { Environment, Lightformer, Sky } from '@react-three/drei';
@@ -130,7 +131,12 @@ function Sun() {
 function Atmosphere() {
   return (
     <>
-      <Sky sunPosition={[60, 40, 30]} turbidity={5} rayleigh={1.5} mieCoefficient={0.006} mieDirectionalG={0.85} />
+      {LOW ? (
+        // chế độ nhẹ: nền màu trời thay cho shader bầu trời (rất nặng với điện thoại)
+        <color attach="background" args={['#cfe3ef']} />
+      ) : (
+        <Sky sunPosition={[60, 40, 30]} turbidity={5} rayleigh={1.5} mieCoefficient={0.006} mieDirectionalG={0.85} />
+      )}
       <fog attach="fog" args={LOW ? ['#d9e6d6', 28, 68] : ['#d9e6d6', 55, 135]} />
       <hemisphereLight args={['#fff0d6', '#5d7d44', 0.38]} />
       <Sun />
@@ -146,12 +152,26 @@ function Atmosphere() {
   );
 }
 
+/**
+ * Chế độ nhẹ: đứng xa cả một khu → thay cả khu bằng bản gộp đứng yên (vài lệnh vẽ); lại gần → khu đầy đủ, có hoạt ảnh.
+ * Chế độ cao: giữ nguyên.
+ */
+function ZoneLOD({ children, center, far }: { children: ReactNode; center: [number, number, number]; far: number }) {
+  if (!LOW) return <>{children}</>;
+  return (
+    <FarLOD center={center} far={far} bakeAfterMs={2500}>
+      {children}
+    </FarLOD>
+  );
+}
+
 export function World() {
   // lá số đổi → các điểm nhấn đổi theo → gộp lại phần tĩnh
   const mergeKey = useGame((s) => (s.reading ? `${s.reading.year.hoaGiap}|${s.reading.cung.name}` : 'none'));
   return (
     <>
       {DEBUG && <PerfProbe />}
+      {LOW && <LiteMaterials />}
       <Atmosphere />
       <Physics gravity={[0, -20, 0]}>
         <Ground />
@@ -163,13 +183,19 @@ export function World() {
             <GateZone />
           </AutoMerge>
           <AutoMerge version={mergeKey}>
-            <CanLane />
+            <ZoneLOD key={mergeKey} center={[0, 1, 11.5]} far={13}>
+              <CanLane />
+            </ZoneLOD>
           </AutoMerge>
           <AutoMerge version={mergeKey}>
-            <NguHanhZone />
+            <ZoneLOD key={mergeKey} center={[0, 1, -8]} far={15}>
+              <NguHanhZone />
+            </ZoneLOD>
           </AutoMerge>
           <AutoMerge version={mergeKey}>
-            <ChiRing />
+            <ZoneLOD key={mergeKey} center={[0, 1, -8]} far={25}>
+              <ChiRing />
+            </ZoneLOD>
           </AutoMerge>
           <AutoMerge version={mergeKey}>
             <HoaGiapWall />
@@ -178,7 +204,9 @@ export function World() {
             <BatTrachZone />
           </AutoMerge>
           <AutoMerge version={mergeKey}>
-            <MieuQue />
+            <ZoneLOD key={mergeKey} center={[18, 1, 18]} far={12}>
+              <MieuQue />
+            </ZoneLOD>
           </AutoMerge>
           <Gems />
         </Suspense>

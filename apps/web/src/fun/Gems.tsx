@@ -5,6 +5,7 @@ import { HANH, HANH_ORDER, type HanhKey } from '@xemmenh/core';
 import { LAYOUT } from '../layout';
 import { useGame } from '../store';
 import { playerState } from '../player/playerState';
+import { detail } from '../quality';
 
 /** texture mờ dần: radial (quầng sáng) và dọc (cột sáng) — vẽ bằng canvas, không tải file */
 function glowTexture(kind: 'radial' | 'beam'): CanvasTexture {
@@ -99,8 +100,8 @@ function GemItem({ k }: { k: HanhKey }) {
   const phase = useMemo(() => HANH_ORDER.indexOf(k) * 1.3, [k]);
 
   const geo = useMemo(() => new OctahedronGeometry(0.36), []);
-  const beamGeo = useMemo(() => new CylinderGeometry(0.42, 0.7, 13, 24, 1, true), []);
-  const beamOuterGeo = useMemo(() => new CylinderGeometry(0.7, 1.4, 13, 24, 1, true), []);
+  const beamGeo = useMemo(() => new CylinderGeometry(0.42, 0.7, 13, detail(24), 1, true), []);
+  const beamOuterGeo = useMemo(() => new CylinderGeometry(0.7, 1.4, 13, detail(24), 1, true), []);
   const glow = (GLOW ??= glowTexture('radial'));
   const beam = (BEAM ??= glowTexture('beam'));
 

@@ -7,6 +7,7 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { Vec3 } from '../layout';
+import { LOW, detail } from '../quality';
 
 /**
  * Hình học MỀM dùng chung (số mặt vừa đủ mượt, đã cân cho hiệu năng) (kích thước đơn vị — scale khi dùng).
@@ -16,26 +17,26 @@ import type { Vec3 } from '../layout';
  */
 export const GEO = {
   /** hộp bo góc (bán kính bo ~0.12 của cạnh đơn vị) */
-  box: new RoundedBoxGeometry(1, 1, 1, 2, 0.12),
-  rbox: new RoundedBoxGeometry(1, 1, 1, 3, 0.22),
-  sphere: new SphereGeometry(0.5, 20, 14),
-  cone: new ConeGeometry(0.5, 1, 20),
-  cone4: new ConeGeometry(0.5, 1, 20),
-  cyl: new CylinderGeometry(0.5, 0.5, 1, 20),
-  cyl6: new CylinderGeometry(0.5, 0.5, 1, 20),
-  cyl8: new CylinderGeometry(0.5, 0.5, 1, 20),
-  ico: new IcosahedronGeometry(0.5, 3),
-  ico1: new IcosahedronGeometry(0.5, 3),
-  dodeca: new IcosahedronGeometry(0.5, 3),
-  torus: new TorusGeometry(0.5, 0.08, 10, 36),
+  box: new RoundedBoxGeometry(1, 1, 1, LOW ? 1 : 2, 0.12),
+  rbox: new RoundedBoxGeometry(1, 1, 1, LOW ? 2 : 3, 0.22),
+  sphere: new SphereGeometry(0.5, detail(20), detail(14)),
+  cone: new ConeGeometry(0.5, 1, detail(20)),
+  cone4: new ConeGeometry(0.5, 1, detail(20)),
+  cyl: new CylinderGeometry(0.5, 0.5, 1, detail(20)),
+  cyl6: new CylinderGeometry(0.5, 0.5, 1, detail(20)),
+  cyl8: new CylinderGeometry(0.5, 0.5, 1, detail(20)),
+  ico: new IcosahedronGeometry(0.5, LOW ? 2 : 3),
+  ico1: new IcosahedronGeometry(0.5, LOW ? 2 : 3),
+  dodeca: new IcosahedronGeometry(0.5, LOW ? 2 : 3),
+  torus: new TorusGeometry(0.5, 0.08, detail(10), detail(36)),
   /** capsule cao 1 (gồm 2 bán cầu), bán kính 0.5 → scale để có tay chân, thân mềm */
-  capsule: new CapsuleGeometry(0.5, 0.0001, 8, 18),
-  capsuleLong: new CapsuleGeometry(0.25, 0.5, 8, 18),
+  capsule: new CapsuleGeometry(0.5, 0.0001, detail(8, 4), detail(18)),
+  capsuleLong: new CapsuleGeometry(0.25, 0.5, detail(8, 4), detail(18)),
 };
 
 /** Tạo LatheGeometry từ profile [bán kính, chiều cao] (xoay quanh trục Y) — cho đèn lồng, bình, cột, nón... */
 export function lathe(profile: [number, number][], segments = 24): LatheGeometry {
-  return new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), segments);
+  return new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), detail(segments));
 }
 
 /** Ống cong mượt đi qua các điểm (Catmull-Rom) — cho thân cây cong, lan can, đường viền... */

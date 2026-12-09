@@ -8,6 +8,11 @@ import { TextSprite } from '../ui3d/TextSprite';
 import { interactables, type InteractableEntry } from '../interact/registry';
 import { useGame } from '../store';
 import { remotes, startNet, useNet, type Remote } from './socket';
+import { LOW } from '../quality';
+import { GEO, mat } from '../zones/shared';
+
+/** Chế độ nhẹ: người chơi xa hơn khoảng này (m) vẽ bằng hình nhân đơn giản */
+const FAR_BLOB = 20;
 
 const EMOTE_MS = 3500;
 const BUBBLE_MS = 5000;
@@ -153,6 +158,8 @@ function RemotePlayer({ id }: { id: string }) {
   // đọc lại khi profile đổi (useNet.rev kích hoạt render ở NetLayer)
   const r = remotes.get(id);
   const group = useRef<Group>(null);
+  const full = useRef<Group>(null);
+  const blob = useRef<Group>(null);
   const speedRef = useRef(0);
   const dancingRef = useRef(false);
   /** vy suy ra từ độ cao nội suy (làm mượt) → hoạt ảnh nhảy/rơi/tiếp đất cho người chơi khác */
@@ -180,7 +187,7 @@ function RemotePlayer({ id }: { id: string }) {
     };
   }, [entry]);
 
-  useFrame((_, dt) => {
+  useFrame(({ camera: cam }, dt) => {
     const p: Remote | undefined = remotes.get(id);
     if (!p || !group.current) return;
     if (p.pos.distanceToSquared(p.target) > 20 * 20) p.pos.copy(p.target); // dịch chuyển xa → nhảy thẳng tới
@@ -203,6 +210,12 @@ function RemotePlayer({ id }: { id: string }) {
     }
     entry.position.copy(p.pos);
     entry.label = `Xem hợp tuổi với ${p.name}`;
+    // chế độ nhẹ: ở xa → hình nhân đơn giản (3 lệnh vẽ) thay cho nhân vật đầy đủ (~40)
+    if (LOW && full.current && blob.current) {
+      const isFar = p.pos.distanceTo(cam.position) > FAR_BLOB;
+      full.current.visible = !isFar;
+      blob.current.visible = isFar;
+    }
 
     const now = performance.now();
     const e = p.emote && now - p.emote.at < EMOTE_MS ? p.emote.emoji : null;
@@ -222,16 +235,25 @@ function RemotePlayer({ id }: { id: string }) {
 
   return (
     <group ref={group} position={[r.pos.x, r.pos.y - 0.9, r.pos.z]}>
-      <Avatar
-        color={color}
-        name={r.name}
-        badge={badge}
-        emote={emote}
-        emoteKey={emoteAt}
-        speedRef={speedRef}
-        dancingRef={dancingRef}
-        motionRef={motionRef}
-      />
+      <group ref={full}>
+        <Avatar
+          color={color}
+          name={r.name}
+          badge={badge}
+          emote={emote}
+          emoteKey={emoteAt}
+          speedRef={speedRef}
+          dancingRef={dancingRef}
+          motionRef={motionRef}
+        />
+      </group>
+      {LOW && (
+        <group ref={blob} visible={false}>
+          <mesh geometry={GEO.capsule} material={mat(color)} position={[0, 0.75, 0]} scale={[0.7, 1.1, 0.6]} />
+          <mesh geometry={GEO.sphere} material={mat('#f1c9a0')} position={[0, 1.6, 0]} scale={0.62} />
+          <mesh geometry={GEO.cone} material={mat('#e9d38a')} position={[0, 2.02, 0]} scale={[1.1, 0.4, 1.1]} />
+        </group>
+      )}
       {wrapped && (
         <TextSprite text={wrapped} height={0.22} color="#2b1d12" background="rgba(255,248,234,0.95)" fontWeight={600} position={[0, 4.05 + bh / 2, 0]} />
       )}

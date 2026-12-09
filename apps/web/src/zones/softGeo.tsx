@@ -7,6 +7,7 @@ import {
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { lathe, GEO } from './shared';
 import type { Vec3 } from '../layout';
+import { detail } from '../quality';
 
 export { lathe };
 
@@ -141,7 +142,7 @@ export function capsuleBar(r: number, len: number): BufferGeometry {
   const key = `${r}|${len}`;
   let g = capCache.get(key);
   if (!g) {
-    g = new CapsuleGeometry(r, len, 6, 16);
+    g = new CapsuleGeometry(r, len, detail(6, 3), detail(16));
     g.rotateZ(Math.PI / 2);
     capCache.set(key, g);
   }
@@ -193,7 +194,7 @@ export function columnGeo(rb: number, rt: number, h: number, bulge = 0.08): Buff
 
 /** Viên thuốc (pill) nằm ngang theo trục Z, dài 1, rộng 1, dày 1 (scale để dùng) */
 export const PILL = (() => {
-  const g = new CapsuleGeometry(0.5, 0.0001, 6, 14);
+  const g = new CapsuleGeometry(0.5, 0.0001, detail(6, 3), detail(14));
   g.rotateX(Math.PI / 2);
   // capsule dài (0.0001 + 1) theo Z → scale z = chiều dài thực
   return g;

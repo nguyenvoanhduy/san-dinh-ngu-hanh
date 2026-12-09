@@ -7,6 +7,7 @@ import {
   type Group, type Material, type Side,
 } from 'three';
 import { GEO } from '../zones/shared';
+import { detail } from '../quality';
 
 export type V3 = [number, number, number];
 
@@ -120,7 +121,7 @@ function cached<T extends BufferGeometry>(key: string, make: () => T): T {
 
 /** Lathe từ profile [r, y] (y tăng dần từ đáy lên đỉnh → pháp tuyến hướng ra ngoài) */
 export function latheC(key: string, profile: [number, number][], seg = 20): LatheGeometry {
-  return cached('lathe:' + key, () => new LatheGeometry(profile.map(([r, y]) => new Vector2(Math.max(r, 0), y)), seg));
+  return cached('lathe:' + key, () => new LatheGeometry(profile.map(([r, y]) => new Vector2(Math.max(r, 0), y)), detail(seg)));
 }
 
 /**
@@ -144,7 +145,7 @@ export function limbGeo(rTop: number, rBot: number, len: number, seg = 18): Lath
     }
     pts[0].x = 0;
     pts[pts.length - 1].x = 0;
-    return new LatheGeometry(pts, seg);
+    return new LatheGeometry(pts, detail(seg));
   });
 }
 
@@ -152,12 +153,14 @@ export function limbGeo(rTop: number, rBot: number, len: number, seg = 18): Lath
 export function tubeC(key: string, points: V3[], radius: number, seg = 24, radial = 8, closed = false): TubeGeometry {
   return cached('tube:' + key, () => {
     const curve = new CatmullRomCurve3(points.map((p) => new Vector3(...p)), closed, 'catmullrom', 0.5);
-    return new TubeGeometry(curve, seg, radius, radial, closed);
+    return new TubeGeometry(curve, detail(seg), radius, detail(radial, 4), closed);
   });
 }
 
 /** Ống thuôn nhọn dần (sừng, lông đuôi, râu rồng): bán kính giảm từ r0 → r1 dọc đường cong */
 export function taperTube(key: string, points: V3[], r0: number, r1: number, seg = 24, radial = 10): BufferGeometry {
+  seg = detail(seg);
+  radial = detail(radial, 4);
   return cached('taper:' + key, () => {
     const curve = new CatmullRomCurve3(points.map((p) => new Vector3(...p)), false, 'catmullrom', 0.5);
     const g = new TubeGeometry(curve, seg, 1, radial, false);
@@ -183,18 +186,18 @@ export function taperTube(key: string, points: V3[], r0: number, r1: number, seg
 
 /** Cung tròn (nửa xuyến) — mắt cười ^^, miệng cười, lông mày cong */
 export function arcGeo(r: number, tube: number, arc = Math.PI): TorusGeometry {
-  return cached(`arc:${r}:${tube}:${arc}`, () => new TorusGeometry(r, tube, 8, 20, arc));
+  return cached(`arc:${r}:${tube}:${arc}`, () => new TorusGeometry(r, tube, detail(8, 4), detail(20), arc));
 }
 export function torusGeo(r: number, tube: number, arc = Math.PI * 2): TorusGeometry {
-  return cached(`torus:${r}:${tube}:${arc}`, () => new TorusGeometry(r, tube, 12, 36, arc));
+  return cached(`torus:${r}:${tube}:${arc}`, () => new TorusGeometry(r, tube, detail(12), detail(36), arc));
 }
 /** Chỏm cầu (tóc, mũ) — thetaLength đo từ đỉnh */
 export function capGeo(r: number, theta: number): SphereGeometry {
-  return cached(`cap:${r}:${theta}`, () => new SphereGeometry(r, 20, 10, 0, Math.PI * 2, 0, theta));
+  return cached(`cap:${r}:${theta}`, () => new SphereGeometry(r, detail(20), detail(10), 0, Math.PI * 2, 0, theta));
 }
 /** Cầu bán kính 0.5, mượt (từ shared) */
 export const SPH = GEO.sphere;
-export const SPH_LO = cached('sphLo', () => new SphereGeometry(0.5, 14, 10));
+export const SPH_LO = cached('sphLo', () => new SphereGeometry(0.5, detail(14), detail(10)));
 
 // ───────────────────────── texture nón lá ─────────────────────────
 let hatTex: CanvasTexture | null = null;

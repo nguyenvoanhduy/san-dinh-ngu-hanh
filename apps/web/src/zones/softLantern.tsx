@@ -2,6 +2,7 @@
 import { DoubleSide, TorusGeometry, type BufferGeometry, type Material } from 'three';
 import { mat } from './shared';
 import { cachedLathe, merge, smoothed, taperTube } from './softGeo';
+import { detail } from '../quality';
 
 /** Thân lụa phình (cao 1, rộng 1, tâm ở gốc toạ độ) với gân dọc nhẹ — đã làm mượt normal */
 export const lanternBodyGeo: BufferGeometry = (() => {
@@ -28,7 +29,7 @@ export const lanternBodyGeo: BufferGeometry = (() => {
 export const lanternTrimGeo: BufferGeometry = merge([
   cachedLathe('lantern-cap-top', () => [[0.14, 0.43], [0.27, 0.49], [0.25, 0.56], [0.11, 0.6], [0.06, 0.65], [0.09, 0.71], [0.0, 0.76]], 24).clone(),
   cachedLathe('lantern-cap-bot', () => [[0.15, -0.44], [0.24, -0.5], [0.15, -0.57], [0, -0.58]], 24).clone(),
-  new TorusGeometry(0.075, 0.018, 8, 16).rotateX(Math.PI / 2).translate(0, 0.745, 0),
+  new TorusGeometry(0.075, 0.018, detail(8, 4), detail(16)).rotateX(Math.PI / 2).translate(0, 0.745, 0),
 ]);
 
 /** Tua rua (đỏ) */

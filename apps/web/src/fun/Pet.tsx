@@ -6,6 +6,8 @@ import { useGame } from '../store';
 import { playerState } from '../player/playerState';
 import { TextSprite } from '../ui3d/TextSprite';
 import { ZodiacAnimal } from '../characters/zodiac';
+import { FarLOD } from '../perf/merge';
+import { LOW } from '../quality';
 import { M, SPH, angDiff, bump, clamp, cmat, damp, shade } from '../characters/kit';
 
 const HOVER = 0.55; // chân thú cưng cách mặt đất (m)
@@ -192,7 +194,13 @@ function PetInner({ chi }: { chi: number }) {
         <M geo={SPH} m={cloudM2} p={[0.02, 0.01, -0.18]} s={[0.22, 0.14, 0.2]} />
       </group>
       <group ref={tiltRef} scale={PET_SCALE}>
-        <ZodiacAnimal idx={chi} speed={1.3} />
+        {LOW ? (
+          <FarLOD far={0}>
+            <ZodiacAnimal idx={chi} speed={1.3} />
+          </FarLOD>
+        ) : (
+          <ZodiacAnimal idx={chi} speed={1.3} />
+        )}
       </group>
       {bubble && (
         <TextSprite

@@ -1,5 +1,11 @@
-import { useMemo, useEffect } from 'react';
-import { CanvasTexture, SRGBColorSpace, DoubleSide } from 'three';
+import { useMemo, useEffect, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { CanvasTexture, SRGBColorSpace, DoubleSide, Vector3, type Object3D } from 'three';
+import { LOW } from '../quality';
+
+/** Chế độ nhẹ: chữ xa hơn khoảng này (m) thì ẩn — mỗi nhãn là 1 lệnh vẽ */
+const LOW_LABEL_DIST = 22;
+const tmpV = new Vector3();
 
 interface Props {
   text: string;
@@ -56,16 +62,23 @@ export function TextSprite({
 
   useEffect(() => () => texture.dispose(), [texture]);
 
+  const obj = useRef<Object3D>(null);
+  useFrame(({ camera }) => {
+    if (!LOW || !obj.current) return;
+    obj.current.getWorldPosition(tmpV);
+    obj.current.visible = tmpV.distanceTo(camera.position) < LOW_LABEL_DIST;
+  });
+
   const h = height * (text.split('\n').length + padding * 2);
   if (billboard) {
     return (
-      <sprite position={position} scale={[h * aspect, h, 1]}>
+      <sprite ref={obj} position={position} scale={[h * aspect, h, 1]}>
         <spriteMaterial map={texture} transparent depthWrite={false} />
       </sprite>
     );
   }
   return (
-    <mesh position={position} rotation={rotation}>
+    <mesh ref={obj} position={position} rotation={rotation}>
       <planeGeometry args={[h * aspect, h]} />
       <meshBasicMaterial map={texture} transparent side={DoubleSide} depthWrite={false} />
     </mesh>

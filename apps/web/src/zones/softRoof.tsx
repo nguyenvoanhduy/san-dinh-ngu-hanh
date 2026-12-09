@@ -5,6 +5,7 @@ import {
 } from 'three';
 import { GEO, Part, mat } from './shared';
 import { cachedLathe, roofTileTexture, taperTube } from './softGeo';
+import { LOW, detail } from '../quality';
 
 export interface RoofSpec {
   /** nửa dài (trục x) và nửa rộng (trục z) của diềm mái */
@@ -23,7 +24,7 @@ export interface RoofSpec {
 }
 
 /** Tạo bề mặt mái: lưới (vòng diềm × lớp từ nóc xuống) — diềm là hình chữ nhật có góc vút cong */
-export function buildRoofGeometry({ a, b, rl, H, lift = 0.7, flare = 0.4, q = 1.7 }: RoofSpec, perEdge = 26, layers = 14) {
+export function buildRoofGeometry({ a, b, rl, H, lift = 0.7, flare = 0.4, q = 1.7 }: RoofSpec, perEdge = detail(26, 12), layers = detail(14, 7)) {
   const corners: [number, number][] = [[a, b], [-a, b], [-a, -b], [a, -b]];
   const loop: { x: number; z: number; y: number; rx: number }[] = [];
   for (let e = 0; e < 4; e++) {
@@ -177,7 +178,7 @@ export interface CurvedRoofProps extends RoofSpec {
 export function CurvedRoof({ color = '#6b4a3a', trim = '#c9a227', ornament = 1, sun = true, finial = true, ...spec }: CurvedRoofProps) {
   const { a, b, rl, H, lift = 0.7, flare = 0.4 } = spec;
   const { geo, rim } = useMemo(() => buildRoofGeometry(spec), [a, b, rl, H, lift, flare, spec.q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rimGeo = useMemo(() => new TubeGeometry(new CatmullRomCurve3(rim, true, 'centripetal'), rim.length * 2, 0.1 * ornament, 10, true), [rim, ornament]);
+  const rimGeo = useMemo(() => new TubeGeometry(new CatmullRomCurve3(rim, true, 'centripetal'), rim.length * (LOW ? 1 : 2), 0.1 * ornament, detail(10, 5), true), [rim, ornament]);
   const hs = ornament * Math.min(1.1, 0.55 + a * 0.12);
   const corners: [number, number][] = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
   const goldM = mat(trim, { metal: 0.25, rough: 0.45 });

@@ -16,6 +16,7 @@ import { GEO, GroundStrip, mat } from './shared';
 import { cachedLathe, pedestalGeo } from './softGeo';
 import { Animal } from './ChiAnimals';
 import { FarLOD } from '../perf/merge';
+import { LOW } from '../quality';
 
 const [CX, , CZ] = LAYOUT.chiRing.center;
 const RING_R = LAYOUT.chiRing.radius;
@@ -158,7 +159,7 @@ function Statue({ idx, glow, isMine }: { idx: number; glow: string | null; isMin
         <ringGeometry args={[1.05, 1.5, 28]} />
       </mesh>
       <group ref={animal} position={[0, PED_H, 0]} scale={1.25}>
-        <FarLOD far={17}>
+        <FarLOD far={LOW ? 9 : 17}>
           <Animal idx={idx} />
         </FarLOD>
         <mesh ref={aura} geometry={GEO.sphere} material={auraMat} position={[0, 0.9, 0]} scale={2.4} visible={false} />

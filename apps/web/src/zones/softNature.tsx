@@ -2,12 +2,13 @@
 import { BufferGeometry, Float32BufferAttribute, SphereGeometry } from 'three';
 import { mulberry32 } from './shared';
 import { merge, smoothed, taperTube } from './softGeo';
+import { detail } from '../quality';
 
 /** Hình cầu hơi lồi lõm — dùng cho tán lá, đá, bụi cây (đã làm mượt normal) */
 function lumpy(seed: number, amp: number, wseg = 16, hseg = 12): BufferGeometry {
   const rnd = mulberry32(seed);
   const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
-  const g = new SphereGeometry(0.5, wseg, hseg);
+  const g = new SphereGeometry(0.5, detail(wseg), detail(hseg, 4));
   const p = g.getAttribute('position');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i);
@@ -21,7 +22,7 @@ function lumpy(seed: number, amp: number, wseg = 16, hseg = 12): BufferGeometry 
 }
 export const puffGeo = lumpy(7, 0.1);
 /** Cầu thấp poly (192 tam giác) cho vật nhỏ lặp nhiều: đá lát, hạt, nụ */
-export const lowSphere = new SphereGeometry(0.5, 12, 8);
+export const lowSphere = new SphereGeometry(0.5, detail(12), detail(8, 4));
 export const rockGeo = lumpy(21, 0.2, 14, 10);
 
 /** Một bụi cỏ: nhiều lá cong, đáy y=0, cao ~1 */
