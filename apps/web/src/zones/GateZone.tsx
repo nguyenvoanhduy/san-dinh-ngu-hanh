@@ -170,7 +170,9 @@ export function GateZone() {
   return (
     <>
       <Gate />
-      <ThayDo reading={reading} />
+      <group userData={{ noMerge: true }}>
+        <ThayDo reading={reading} />
+      </group>
       <Interactable
         id="thay-do"
         position={pos}

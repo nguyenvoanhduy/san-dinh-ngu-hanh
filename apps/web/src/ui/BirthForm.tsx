@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { validateBirth, type Gender, NPC_LINES } from '@xemmenh/core';
 import { cleanName, useGame } from '../store';
 import { ReadingView } from './ReadingView';
+import { pickFunNames } from './NameForm';
 
 /** Form nhập ngày sinh — mở khi nói chuyện với Thầy Đồ hoặc bấm nút trên HUD */
 export function BirthForm() {
@@ -22,9 +23,11 @@ export function BirthForm() {
   const [hour, setHour] = useState(init?.hour !== undefined ? String(init.hour) : '');
   const [gender, setGender] = useState<Gender>(init?.gender ?? 'nam');
   const [err, setErr] = useState<string | null>(null);
+  const [funIdea, setFunIdea] = useState(() => pickFunNames(1)[0]);
 
   // mỗi lần mở form: lấy tên hiện tại (có thể vừa đổi ở hộp "Đổi tên")
   useEffect(() => {
+    if (open) setFunIdea(pickFunNames(1)[0]);
     if (open) setName(useGame.getState().playerName || useGame.getState().reading?.input.name || '');
   }, [open]);
 
@@ -63,7 +66,7 @@ export function BirthForm() {
         </div>
         <label>
           Tên (hiện trên đầu nhân vật)
-          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ví dụ: Minh" maxLength={20} />
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder={`Gợi ý: ${funIdea}`} maxLength={20} />
         </label>
         <label>
           Ngày sinh (dương lịch)

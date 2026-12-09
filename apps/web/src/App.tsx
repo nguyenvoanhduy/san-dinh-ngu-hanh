@@ -1,4 +1,5 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
+import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { World } from './world/World';
 import { LOW } from './quality';
@@ -8,10 +9,21 @@ import { NameForm } from './ui/NameForm';
 import { Confetti } from './fun/Confetti';
 import { NetUI } from './net/NetUI';
 
+// Độ phân giải tự điều chỉnh: bắt đầu vừa phải, FPS tụt → hạ, máy dư sức → nâng (trong giới hạn)
+const DPR_MIN = 0.8;
+const DPR_MAX = LOW ? 1.25 : 1.5;
+
 export function App() {
+  const [dpr, setDpr] = useState(Math.min(DPR_MAX, typeof window !== 'undefined' ? window.devicePixelRatio : 1));
   return (
     <div className="app">
-      <Canvas shadows camera={{ fov: 55, near: 0.1, far: 300, position: [0, 6, 40] }} dpr={LOW ? [1, 1.25] : [1, 1.75]}>
+      <Canvas shadows={!LOW} camera={{ fov: 55, near: 0.1, far: 300, position: [0, 6, 40] }} dpr={dpr}>
+        <PerformanceMonitor
+          bounds={() => [45, 58]}
+          flipflops={4}
+          onDecline={() => setDpr((d) => Math.max(DPR_MIN, +(d - 0.2).toFixed(2)))}
+          onIncline={() => setDpr((d) => Math.min(DPR_MAX, +(d + 0.1).toFixed(2)))}
+        />
         <Suspense fallback={null}>
           <World />
         </Suspense>

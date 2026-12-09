@@ -1,7 +1,31 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { cleanName, useGame } from '../store';
 
-const SUGGEST = ['Tí Nị', 'Bé Mít', 'Cu Tèo', 'Thỏ Ngọc', 'Gà Con', 'Sóc Nâu', 'Mèo Mướp', 'Bánh Bao'];
+/** Tên vui gợi ý (mỗi tên ≤ 20 ký tự) — dùng cho placeholder và nút chọn nhanh */
+export const FUN_NAMES = [
+  'Rồng Con Đi Lạc',
+  'Mèo Ú Mê Trà Sữa',
+  'Cao Thủ Xem Tuổi',
+  'Thánh Hóng Quẻ',
+  'Hổ Báo Mẫu Giáo',
+  'Heo Con Siêu Nhân',
+  'Thỏ Ngọc Đi Chợ',
+  'Gà Mờ Ngũ Hành',
+  'Khỉ Con Lộn Ba Vòng',
+  'Trâu Cày KPI',
+  'Cá Koi Hóa Rồng',
+  'Chuột Nhắt Mê Dưa',
+];
+
+/** Lấy ngẫu nhiên n tên vui khác nhau */
+export function pickFunNames(n: number): string[] {
+  const arr = [...FUN_NAMES];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr.slice(0, n);
+}
 
 /** Hộp thoại đặt tên nhân vật — hiện lần đầu vào sân, hoặc khi bấm "Đổi tên" */
 export function NameForm() {
@@ -12,10 +36,13 @@ export function NameForm() {
   const toast = useGame((s) => s.toast);
   const [name, setName] = useState(current);
   const inputRef = useRef<HTMLInputElement>(null);
+  // mỗi lần mở: 1 tên làm placeholder + 6 tên cho nút chọn nhanh
+  const [ideas, setIdeas] = useState(() => pickFunNames(7));
 
   useEffect(() => {
     if (open) {
       setName(current);
+      setIdeas(pickFunNames(7));
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [open, current]);
@@ -25,8 +52,8 @@ export function NameForm() {
   const firstTime = !current;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const n = cleanName(name);
-    if (!n) return;
+    // để trống → dùng luôn tên gợi ý đang hiện trong ô
+    const n = cleanName(name) || ideas[0];
     setPlayerName(n);
     setOpen(false);
     toast(firstTime ? `👋 Chào ${n}! Ghé Thầy Đồ ở cổng để xem tuổi nhé.` : `✏️ Đã đổi tên thành ${n}`);
@@ -49,13 +76,13 @@ export function NameForm() {
             ref={inputRef}
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ví dụ: Minh"
+            placeholder={`Gợi ý: ${ideas[0]}`}
             maxLength={20}
             onKeyDown={(e) => e.key === 'Escape' && skip()}
           />
         </label>
-        <div className="name-suggest">
-          {SUGGEST.map((s) => (
+        <div className="name-suggest" title="Bấm để chọn nhanh một tên vui">
+          {ideas.slice(1).map((s) => (
             <button type="button" key={s} className="ghost" onClick={() => setName(s)}>
               {s}
             </button>
@@ -65,7 +92,7 @@ export function NameForm() {
           <button type="button" className="ghost" onClick={skip}>
             {firstTime ? 'Để sau' : 'Hủy'}
           </button>
-          <button type="submit" className="primary" disabled={!cleanName(name)}>
+          <button type="submit" className="primary">
             {firstTime ? '🚪 Vào sân' : '✔️ Lưu'}
           </button>
         </div>

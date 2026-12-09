@@ -150,7 +150,7 @@ export function capsuleBar(r: number, len: number): BufferGeometry {
 
 const latheCache = new Map<string, BufferGeometry>();
 /** Lathe có cache theo khoá — dùng cho bệ, cột, bình... */
-export function cachedLathe(key: string, make: () => [number, number][], seg = 28): BufferGeometry {
+export function cachedLathe(key: string, make: () => [number, number][], seg = 20): BufferGeometry {
   let g = latheCache.get(key);
   if (!g) {
     g = lathe(make(), seg);

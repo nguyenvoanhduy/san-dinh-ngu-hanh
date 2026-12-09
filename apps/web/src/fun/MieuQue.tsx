@@ -204,7 +204,7 @@ export function MieuQue() {
       </mesh>
 
       {/* ống xăm (bamboo) */}
-      <group ref={cupRef} position={CUP_POS}>
+      <group ref={cupRef} position={CUP_POS} userData={{ noMerge: true }}>
         <mesh>
           <cylinderGeometry args={[0.22, 0.2, 0.5, 28, 1, true]} />
           <meshStandardMaterial {...mats.bamboo} side={DoubleSide} />

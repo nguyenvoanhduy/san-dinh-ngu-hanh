@@ -119,7 +119,7 @@ function cached<T extends BufferGeometry>(key: string, make: () => T): T {
 }
 
 /** Lathe từ profile [r, y] (y tăng dần từ đáy lên đỉnh → pháp tuyến hướng ra ngoài) */
-export function latheC(key: string, profile: [number, number][], seg = 28): LatheGeometry {
+export function latheC(key: string, profile: [number, number][], seg = 20): LatheGeometry {
   return cached('lathe:' + key, () => new LatheGeometry(profile.map(([r, y]) => new Vector2(Math.max(r, 0), y)), seg));
 }
 
@@ -190,7 +190,7 @@ export function torusGeo(r: number, tube: number, arc = Math.PI * 2): TorusGeome
 }
 /** Chỏm cầu (tóc, mũ) — thetaLength đo từ đỉnh */
 export function capGeo(r: number, theta: number): SphereGeometry {
-  return cached(`cap:${r}:${theta}`, () => new SphereGeometry(r, 28, 14, 0, Math.PI * 2, 0, theta));
+  return cached(`cap:${r}:${theta}`, () => new SphereGeometry(r, 20, 10, 0, Math.PI * 2, 0, theta));
 }
 /** Cầu bán kính 0.5, mượt (từ shared) */
 export const SPH = GEO.sphere;

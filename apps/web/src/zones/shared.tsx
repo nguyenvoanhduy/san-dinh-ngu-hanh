@@ -9,32 +9,32 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { Vec3 } from '../layout';
 
 /**
- * Hình học MỀM dùng chung (kích thước đơn vị — scale khi dùng).
+ * Hình học MỀM dùng chung (số mặt vừa đủ mượt, đã cân cho hiệu năng) (kích thước đơn vị — scale khi dùng).
  * Phong cách: bo tròn, đường cong mượt, smooth shading (KHÔNG flatShading).
  * Các key cũ (cone4, cyl6, cyl8, ico, ico1, dodeca) được giữ để tương thích nhưng nay đều mượt;
  * code mới nên dùng sphere / cyl / cone / rbox / capsule / lathe().
  */
 export const GEO = {
   /** hộp bo góc (bán kính bo ~0.12 của cạnh đơn vị) */
-  box: new RoundedBoxGeometry(1, 1, 1, 3, 0.12),
-  rbox: new RoundedBoxGeometry(1, 1, 1, 4, 0.22),
-  sphere: new SphereGeometry(0.5, 28, 18),
-  cone: new ConeGeometry(0.5, 1, 28),
-  cone4: new ConeGeometry(0.5, 1, 28),
-  cyl: new CylinderGeometry(0.5, 0.5, 1, 28),
-  cyl6: new CylinderGeometry(0.5, 0.5, 1, 28),
-  cyl8: new CylinderGeometry(0.5, 0.5, 1, 28),
-  ico: new IcosahedronGeometry(0.5, 4),
-  ico1: new IcosahedronGeometry(0.5, 4),
-  dodeca: new IcosahedronGeometry(0.5, 4),
-  torus: new TorusGeometry(0.5, 0.08, 14, 48),
+  box: new RoundedBoxGeometry(1, 1, 1, 2, 0.12),
+  rbox: new RoundedBoxGeometry(1, 1, 1, 3, 0.22),
+  sphere: new SphereGeometry(0.5, 20, 14),
+  cone: new ConeGeometry(0.5, 1, 20),
+  cone4: new ConeGeometry(0.5, 1, 20),
+  cyl: new CylinderGeometry(0.5, 0.5, 1, 20),
+  cyl6: new CylinderGeometry(0.5, 0.5, 1, 20),
+  cyl8: new CylinderGeometry(0.5, 0.5, 1, 20),
+  ico: new IcosahedronGeometry(0.5, 3),
+  ico1: new IcosahedronGeometry(0.5, 3),
+  dodeca: new IcosahedronGeometry(0.5, 3),
+  torus: new TorusGeometry(0.5, 0.08, 10, 36),
   /** capsule cao 1 (gồm 2 bán cầu), bán kính 0.5 → scale để có tay chân, thân mềm */
-  capsule: new CapsuleGeometry(0.5, 0.0001, 10, 24),
-  capsuleLong: new CapsuleGeometry(0.25, 0.5, 10, 24),
+  capsule: new CapsuleGeometry(0.5, 0.0001, 8, 18),
+  capsuleLong: new CapsuleGeometry(0.25, 0.5, 8, 18),
 };
 
 /** Tạo LatheGeometry từ profile [bán kính, chiều cao] (xoay quanh trục Y) — cho đèn lồng, bình, cột, nón... */
-export function lathe(profile: [number, number][], segments = 32): LatheGeometry {
+export function lathe(profile: [number, number][], segments = 24): LatheGeometry {
   return new LatheGeometry(profile.map(([r, y]) => new Vector2(r, y)), segments);
 }
 
@@ -123,6 +123,9 @@ export function Inst({ items, geo, material, castShadow, receiveShadow }: InstPr
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    // biên bao quanh mọi instance → được cắt khi nằm ngoài khung hình / vùng bóng đổ
+    m.computeBoundingSphere();
+    m.computeBoundingBox();
   }, [items]);
   if (items.length === 0) return null;
   return (
@@ -131,7 +134,6 @@ export function Inst({ items, geo, material, castShadow, receiveShadow }: InstPr
       args={[geo, mt, items.length]}
       castShadow={castShadow}
       receiveShadow={receiveShadow}
-      frustumCulled={false}
     />
   );
 }

@@ -198,8 +198,8 @@ function Wall() {
   const w = useMemo(buildWall, []);
   return (
     <>
-      <Inst items={w.body} geo={wallBodyGeo} material={mat('#efe3c8')} castShadow receiveShadow />
-      <Inst items={w.cap} geo={wallCopeGeo} material={mat('#9a6a45')} castShadow />
+      <Inst items={w.body} geo={wallBodyGeo} material={mat('#efe3c8')} receiveShadow />
+      <Inst items={w.cap} geo={wallCopeGeo} material={mat('#9a6a45')} />
       <Inst items={w.posts} geo={wallPostGeo} material={mat('#b02a20')} />
       <Inst items={w.posts} geo={wallBallGeo} material={mat('#d4a62a', { metal: 0.3, rough: 0.4 })} />
       {w.colliders.map((c, i) => (
@@ -418,7 +418,7 @@ function Flowers() {
       <Inst items={heads} geo={lowSphere} />
       <Inst items={stems} geo={GEO.cyl} material={mat('#4f8f3f')} />
       <Inst items={leaves} geo={lowSphere} material={mat('#4f8f3f')} />
-      <Inst items={rocks} geo={rockGeo} receiveShadow castShadow />
+      <Inst items={rocks} geo={rockGeo} receiveShadow />
       {!LOW && <Inst items={tufts} geo={grassTuftGeo} material={grassMat} />}
     </>
   );
@@ -490,7 +490,7 @@ function Lanterns() {
   );
   return (
     <>
-      <Inst items={poles} geo={hookPostGeo} material={lanternMats.iron} castShadow />
+      <Inst items={poles} geo={hookPostGeo} material={lanternMats.iron} />
       <Inst items={bodies} geo={lanternBodyGeo} material={lanternMats.glow} />
       <Inst items={bodies} geo={lanternTrimGeo} material={lanternMats.trim} />
       <Inst items={bodies} geo={lanternTasselGeo} material={lanternMats.tassel} />
@@ -571,7 +571,7 @@ function Pond() {
       ))}
       <Inst items={pads} geo={GEO.cyl} />
       <Inst items={buds} geo={TEARDROP} />
-      <Inst items={rocks} geo={rockGeo} castShadow receiveShadow />
+      <Inst items={rocks} geo={rockGeo} receiveShadow />
       <Bridge />
       {rockColliders.map((p, i) => (
         <BallCollider key={i} args={[0.55]} position={p} />

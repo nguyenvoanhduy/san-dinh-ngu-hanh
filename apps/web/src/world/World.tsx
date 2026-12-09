@@ -1,6 +1,11 @@
-import { Suspense, useMemo } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { LOW } from '../quality';
-import { Color, Float32BufferAttribute, PlaneGeometry } from 'three';
+import { DEBUG, PerfProbe } from '../debug/PerfProbe';
+import { Color, DirectionalLight, Float32BufferAttribute, Object3D, PlaneGeometry, Vector3 } from 'three';
+import { playerState } from '../player/playerState';
+import { AutoMerge } from '../perf/merge';
+import { useGame } from '../store';
 import { Physics, RigidBody, CuboidCollider } from '@react-three/rapier';
 import { Environment, Lightformer, Sky } from '@react-three/drei';
 import { Player } from '../player/Player';
@@ -67,27 +72,68 @@ function Ground() {
 }
 
 /** Ánh sáng ấm, mềm: sky + hemisphere + nắng có bóng mờ + môi trường dựng từ các tấm Lightformer (không tải HDR) */
+const SHADOW_EXTENT = 26; // bóng đổ chỉ tính trong ±26 m quanh người chơi
+const SUN_OFFSET = new Vector3(30, 45, 20);
+
+/** Nắng có bóng đổ bám theo người chơi (vùng bóng nhỏ → ít vật phải vẽ lại), cập nhật bóng cách 1 khung */
+function Sun() {
+  const light = useRef<DirectionalLight>(null);
+  const target = useMemo(() => new Object3D(), []);
+  const gl = useThree((s) => s.gl);
+  const frame = useRef(0);
+  const mapSize = LOW ? 1024 : 2048;
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
+  useFrame(() => {
+    const l = light.current;
+    if (!l) return;
+    // bám theo người chơi, làm tròn theo kích thước 1 texel bóng để bóng không "rung"
+    const texel = (SHADOW_EXTENT * 2) / mapSize;
+    const px = Math.round(playerState.pos.x / texel) * texel;
+    const pz = Math.round(playerState.pos.z / texel) * texel;
+    target.position.set(px, 0, pz);
+    target.updateMatrixWorld();
+    l.position.set(px + SUN_OFFSET.x, SUN_OFFSET.y, pz + SUN_OFFSET.z);
+    frame.current++;
+    if (frame.current % 2 === 0) gl.shadowMap.needsUpdate = true;
+  });
+  return (
+    <>
+      <primitive object={target} />
+      <directionalLight
+        ref={light}
+        target={target}
+        position={SUN_OFFSET.toArray()}
+        color="#fff1da"
+        intensity={1.35}
+        castShadow
+        shadow-mapSize={[mapSize, mapSize]}
+        shadow-camera-left={-SHADOW_EXTENT}
+        shadow-camera-right={SHADOW_EXTENT}
+        shadow-camera-top={SHADOW_EXTENT}
+        shadow-camera-bottom={-SHADOW_EXTENT}
+        shadow-camera-near={1}
+        shadow-camera-far={120}
+        shadow-radius={4}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.03}
+      />
+    </>
+  );
+}
+
 function Atmosphere() {
   return (
     <>
       <Sky sunPosition={[60, 40, 30]} turbidity={5} rayleigh={1.5} mieCoefficient={0.006} mieDirectionalG={0.85} />
       <fog attach="fog" args={['#d9e6d6', 55, 135]} />
       <hemisphereLight args={['#fff0d6', '#5d7d44', 0.38]} />
-      <directionalLight
-        position={[30, 45, 20]}
-        color="#fff1da"
-        intensity={1.35}
-        castShadow
-        shadow-mapSize={LOW ? [1024, 1024] : [2048, 2048]}
-        shadow-camera-left={-50}
-        shadow-camera-right={50}
-        shadow-camera-top={50}
-        shadow-camera-bottom={-50}
-        shadow-camera-far={150}
-        shadow-radius={4}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
-      />
+      <Sun />
       <Environment resolution={64} environmentIntensity={0.22}>
         <Lightformer form="rect" intensity={2.2} color="#fff4e0" position={[0, 8, 0]} rotation-x={Math.PI / 2} scale={[24, 24, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#ffd9a8" position={[10, 4, -6]} rotation-y={-Math.PI / 2} scale={[14, 8, 1]} />
@@ -99,20 +145,39 @@ function Atmosphere() {
 }
 
 export function World() {
+  // lá số đổi → các điểm nhấn đổi theo → gộp lại phần tĩnh
+  const mergeKey = useGame((s) => (s.reading ? `${s.reading.year.hoaGiap}|${s.reading.cung.name}` : 'none'));
   return (
     <>
+      {DEBUG && <PerfProbe />}
       <Atmosphere />
       <Physics gravity={[0, -20, 0]}>
         <Ground />
         <Suspense fallback={null}>
-          <Scenery />
-          <GateZone />
-          <CanLane />
-          <NguHanhZone />
-          <ChiRing />
-          <HoaGiapWall />
-          <BatTrachZone />
-          <MieuQue />
+          <AutoMerge version={mergeKey}>
+            <Scenery />
+          </AutoMerge>
+          <AutoMerge version={mergeKey}>
+            <GateZone />
+          </AutoMerge>
+          <AutoMerge version={mergeKey}>
+            <CanLane />
+          </AutoMerge>
+          <AutoMerge version={mergeKey}>
+            <NguHanhZone />
+          </AutoMerge>
+          <AutoMerge version={mergeKey}>
+            <ChiRing />
+          </AutoMerge>
+          <AutoMerge version={mergeKey}>
+            <HoaGiapWall />
+          </AutoMerge>
+          <AutoMerge version={mergeKey}>
+            <BatTrachZone />
+          </AutoMerge>
+          <AutoMerge version={mergeKey}>
+            <MieuQue />
+          </AutoMerge>
           <Gems />
         </Suspense>
         <Player />
