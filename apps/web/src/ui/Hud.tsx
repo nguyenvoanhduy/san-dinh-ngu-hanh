@@ -4,7 +4,8 @@ import { useGame } from '../store';
 import { input, playerState } from '../player/playerState';
 import { triggerInteract } from '../interact/registry';
 import { ReadingView } from './ReadingView';
-import { GPU, QUALITY, SOFTWARE_GL, setQuality } from '../quality';
+import { GPU, QUALITY, QUALITY_LABEL, SOFTWARE_GL } from '../quality';
+import { GraphicsSettings } from './GraphicsSettings';
 
 const EMOTES = ['👋', '😂', '❤️', '🎉', '🙏', '😮'];
 
@@ -280,10 +281,10 @@ export function Hud() {
         <span className="card online">🟢 {online} người trong sân</span>
         <button
           className="card quality"
-          title="Đổi chất lượng đồ họa (tải lại trang)"
-          onClick={() => setQuality(QUALITY === 'low' ? 'high' : 'low')}
+          title="Cài đặt đồ họa: chất lượng & độ nét"
+          onClick={() => useGame.getState().openPanel({ title: '⚙️ Cài đặt đồ họa', content: <GraphicsSettings />, size: 'md' })}
         >
-          {QUALITY === 'low' ? '🪶 Đồ họa nhẹ' : '✨ Đồ họa cao'}
+          ⚙️ Đồ họa: {QUALITY_LABEL[QUALITY]}
         </button>
       </div>
       <EmoteBar />

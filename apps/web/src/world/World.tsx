@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { LOW } from '../quality';
+import { LOW, SHADOWS } from '../quality';
 import { DEBUG, PerfProbe } from '../debug/PerfProbe';
 import { Color, DirectionalLight, Float32BufferAttribute, Object3D, PlaneGeometry, Vector3 } from 'three';
 import { playerState } from '../player/playerState';
@@ -112,7 +112,7 @@ function Sun() {
         position={SUN_OFFSET.toArray()}
         color="#fff1da"
         intensity={1.35}
-        castShadow
+        castShadow={SHADOWS}
         shadow-mapSize={[mapSize, mapSize]}
         shadow-camera-left={-SHADOW_EXTENT}
         shadow-camera-right={SHADOW_EXTENT}

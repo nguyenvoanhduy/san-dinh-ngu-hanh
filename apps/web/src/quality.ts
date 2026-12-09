@@ -1,7 +1,16 @@
-// Chất lượng đồ họa: "nhẹ" cho điện thoại / máy yếu / trình duyệt vẽ bằng CPU, "cao" cho máy có card đồ họa.
-// Ưu tiên: ?q=low|high trên URL → lựa chọn đã lưu → tự đoán theo thiết bị.
+// Cài đặt đồ họa.
+// - Chất lượng (cần tải lại trang vì hình khối dựng một lần lúc khởi động):
+//     low    = Nhẹ  — siêu nhẹ cho điện thoại yếu / máy vẽ bằng CPU
+//     medium = Vừa  — đầy đủ chi tiết, chất liệu, bầu trời; không bóng đổ
+//     high   = Cao  — như Vừa + bóng đổ
+//   Ưu tiên: ?q=low|medium|high trên URL → lựa chọn đã lưu → tự đoán theo thiết bị.
+// - Độ nét (DPR): đổi được ngay khi đang chơi — 'auto' tự điều chỉnh theo FPS, hoặc cố định.
+import { create } from 'zustand';
+
 const KEY = 'xemmenh.quality.v1';
-export type Quality = 'low' | 'high';
+const DPR_KEY = 'xemmenh.dpr.v1';
+export type Quality = 'low' | 'medium' | 'high';
+const QUALITIES: Quality[] = ['low', 'medium', 'high'];
 
 /** Tên card đồ họa trình duyệt đang dùng + có phải đang vẽ bằng CPU (không tăng tốc phần cứng) không */
 function probeGpu(): { renderer: string; software: boolean } {
@@ -23,23 +32,39 @@ export const GPU = typeof document !== 'undefined' ? probeGpu() : { renderer: ''
 /** Trình duyệt đang vẽ 3D bằng CPU → rất chậm, cần bật tăng tốc phần cứng */
 export const SOFTWARE_GL = GPU.software;
 
-function detect(): Quality {
+const isQuality = (v: unknown): v is Quality => QUALITIES.includes(v as Quality);
+
+/** Mức tự chọn theo thiết bị (khi người chơi chưa chọn) */
+export const AUTO_QUALITY: Quality = (() => {
   try {
-    const q = new URLSearchParams(location.search).get('q');
-    if (q === 'low' || q === 'high') return q;
     if (SOFTWARE_GL) return 'low';
-    const saved = localStorage.getItem(KEY);
-    if (saved === 'low' || saved === 'high') return saved;
     const touch = matchMedia('(pointer: coarse)').matches;
     const weakCpu = (navigator.hardwareConcurrency ?? 8) <= 4;
     return touch || weakCpu ? 'low' : 'high';
   } catch {
     return 'high';
   }
+})();
+
+function detect(): Quality {
+  try {
+    const q = new URLSearchParams(location.search).get('q');
+    if (isQuality(q)) return q;
+    const saved = localStorage.getItem(KEY);
+    if (isQuality(saved)) return saved;
+  } catch {
+    /* bỏ qua */
+  }
+  return AUTO_QUALITY;
 }
 
 export const QUALITY: Quality = detect();
+/** Chế độ siêu nhẹ (hình khối giản lược, chất liệu đơn giản, gộp cả khu ở xa…) */
 export const LOW = QUALITY === 'low';
+/** Có bóng đổ */
+export const SHADOWS = QUALITY === 'high';
+
+export const QUALITY_LABEL: Record<Quality, string> = { low: 'Nhẹ', medium: 'Vừa', high: 'Cao' };
 
 /** Số phân đoạn hình khối: chế độ nhẹ dùng ~55% (vẫn bo tròn, ít mặt hơn) */
 export function detail(n: number, min = 6): number {
@@ -53,3 +78,33 @@ export function setQuality(q: Quality) {
   url.searchParams.delete('q');
   location.replace(url.toString());
 }
+
+// ───────── Độ nét ─────────
+export type DprMode = 'auto' | number;
+export const DEVICE_DPR = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+/** Các mức độ nét cố định cho người chọn (lọc theo màn hình thật) */
+export const DPR_CHOICES: { label: string; value: number }[] = [
+  { label: 'Thấp', value: 1 },
+  { label: 'Vừa', value: 1.5 },
+  { label: 'Cao', value: 2 },
+  { label: 'Gốc màn hình', value: Math.min(DEVICE_DPR, 3) },
+].filter((c, i, arr) => c.value <= Math.max(DEVICE_DPR, 1) && arr.findIndex((x) => x.value === c.value) === i);
+
+function loadDprMode(): DprMode {
+  try {
+    const v = localStorage.getItem(DPR_KEY);
+    if (!v || v === 'auto') return 'auto';
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 ? n : 'auto';
+  } catch {
+    return 'auto';
+  }
+}
+
+export const useGfx = create<{ dprMode: DprMode; setDprMode: (m: DprMode) => void }>((set) => ({
+  dprMode: loadDprMode(),
+  setDprMode: (dprMode) => {
+    localStorage.setItem(DPR_KEY, String(dprMode));
+    set({ dprMode });
+  },
+}));
