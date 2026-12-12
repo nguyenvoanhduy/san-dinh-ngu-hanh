@@ -12,6 +12,7 @@ import { HanhChip } from '../ui/ReadingView';
 import { Part, mat, mix } from './shared';
 import { cachedLathe } from './softGeo';
 import { HOOK, hookPostGeo, lanternBodyGeo, lanternMats, lanternTasselGeo, lanternTrimGeo } from './softLantern';
+import { TEX_SCALE } from '../quality';
 
 const [BX, , BZ] = LAYOUT.batTrach.pos;
 const FACE_R = 5.9;
@@ -43,9 +44,10 @@ const GOOD_LABEL: { key: keyof Cung['good']; name: string; hint: string }[] = [
 function drawCompass(reading: Reading | null): CanvasTexture {
   const S = 1024;
   const cv = document.createElement('canvas');
-  cv.width = S;
-  cv.height = S;
+  cv.width = S * TEX_SCALE;
+  cv.height = S * TEX_SCALE;
   const c = cv.getContext('2d')!;
+  c.scale(TEX_SCALE, TEX_SCALE); // vẽ theo toạ độ S, độ phân giải nhân TEX_SCALE
   const cx = S / 2;
   const R = S / 2 - 6;
   const rad = (deg: number) => ((deg - 90) * Math.PI) / 180; // 0° = Bắc = hướng lên trên canvas

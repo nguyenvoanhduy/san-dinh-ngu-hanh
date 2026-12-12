@@ -66,6 +66,9 @@ export const SHADOWS = QUALITY === 'high';
 
 export const QUALITY_LABEL: Record<Quality, string> = { low: 'Nhẹ', medium: 'Vừa', high: 'Cao' };
 
+/** Hệ số độ phân giải cho texture vẽ bằng canvas (chữ nổi, tường Hoa Giáp, la bàn) */
+export const TEX_SCALE = LOW ? 1 : 2;
+
 /** Số phân đoạn hình khối: chế độ nhẹ dùng ~55% (vẫn bo tròn, ít mặt hơn) */
 export function detail(n: number, min = 6): number {
   return LOW ? Math.max(min, Math.round(n * 0.55)) : n;
@@ -83,12 +86,16 @@ export function setQuality(q: Quality) {
 export type DprMode = 'auto' | number;
 export const DEVICE_DPR = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
 /** Các mức độ nét cố định cho người chọn (lọc theo màn hình thật) */
+const NATIVE = Math.min(Math.max(DEVICE_DPR, 1), 3);
+/** "Siêu nét": vẽ cao hơn màn hình rồi thu nhỏ (khử răng cưa cực mịn) — rất nặng */
+const SUPER = Math.min(Math.round(NATIVE * 1.5 * 4) / 4, 4);
 export const DPR_CHOICES: { label: string; value: number }[] = [
   { label: 'Thấp', value: 1 },
   { label: 'Vừa', value: 1.5 },
   { label: 'Cao', value: 2 },
-  { label: 'Gốc màn hình', value: Math.min(DEVICE_DPR, 3) },
-].filter((c, i, arr) => c.value <= Math.max(DEVICE_DPR, 1) && arr.findIndex((x) => x.value === c.value) === i);
+  { label: 'Gốc màn hình', value: Math.round(NATIVE * 100) / 100 },
+  { label: 'Siêu nét', value: SUPER },
+].filter((c, i, arr) => (c.value <= NATIVE + 0.01 || c.label === 'Siêu nét') && arr.findIndex((x) => x.value === c.value) === i);
 
 function loadDprMode(): DprMode {
   try {

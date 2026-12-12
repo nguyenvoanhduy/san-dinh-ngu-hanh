@@ -1,7 +1,7 @@
 import { useMemo, useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, SRGBColorSpace, DoubleSide, Vector3, type Object3D } from 'three';
-import { LOW } from '../quality';
+import { LOW, TEX_SCALE } from '../quality';
 
 /** Chế độ nhẹ: chữ xa hơn khoảng này (m) thì ẩn — mỗi nhãn là 1 lệnh vẽ */
 const LOW_LABEL_DIST = 22;
@@ -32,7 +32,7 @@ export function TextSprite({
 }: Props) {
   const { texture, aspect } = useMemo(() => {
     const lines = text.split('\n');
-    const px = 64;
+    const px = 64 * TEX_SCALE;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d')!;
     ctx.font = `${fontWeight} ${px}px ${font}`;
@@ -44,7 +44,7 @@ export function TextSprite({
     const c = canvas.getContext('2d')!;
     if (background) {
       c.fillStyle = background;
-      const r = Math.min(canvas.height / 2, 32);
+      const r = Math.min(canvas.height / 2, 32 * TEX_SCALE);
       c.beginPath();
       c.roundRect(0, 0, canvas.width, canvas.height, r);
       c.fill();
@@ -56,7 +56,7 @@ export function TextSprite({
     lines.forEach((l, i) => c.fillText(l, canvas.width / 2, pad + lh * (i + 0.5)));
     const t = new CanvasTexture(canvas);
     t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     return { texture: t, aspect: canvas.width / canvas.height };
   }, [text, color, background, fontWeight, padding, font]);
 

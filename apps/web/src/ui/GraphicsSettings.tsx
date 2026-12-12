@@ -45,13 +45,14 @@ export function GraphicsSettings() {
         </button>
         {DPR_CHOICES.map((c) => (
           <button key={c.value} className={dprMode === c.value ? 'on' : ''} onClick={() => setDprMode(c.value)}>
-            {c.label} <small>×{c.value % 1 ? c.value.toFixed(1) : c.value}</small>
+            {c.label} <small>×{+c.value.toFixed(2)}</small>
           </button>
         ))}
       </div>
       <p className="gfx-note">
-        <b>Tự động</b>: nét nhất có thể mà vẫn mượt (tự hạ khi giật). Chọn mức cố định nếu muốn nét hơn và chấp nhận FPS
-        thấp hơn. Áp dụng ngay, không cần tải lại. Màn hình này có mật độ ×{DEVICE_DPR.toFixed(1)}.
+        <b>Tự động</b>: nét nhất có thể mà vẫn mượt — tự tăng tới độ nét gốc của màn hình, tự hạ khi giật.{' '}
+        <b>Siêu nét</b>: vẽ cao hơn cả màn hình rồi thu nhỏ, viền cực mịn nhưng rất nặng (chỉ nên dùng trên máy khỏe).
+        Áp dụng ngay, không cần tải lại. Màn hình này có mật độ ×{DEVICE_DPR.toFixed(1)}.
       </p>
       <p className="disclaimer">Card đồ họa: {GPU.renderer || 'không rõ'}</p>
     </div>

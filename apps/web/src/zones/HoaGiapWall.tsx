@@ -12,6 +12,7 @@ import { TextSprite } from '../ui3d/TextSprite';
 import { HanhChip } from '../ui/ReadingView';
 import { Part, mat, mix, textOn } from './shared';
 import { capsuleBar, columnGeo, pedestalGeo, TEARDROP } from './softGeo';
+import { TEX_SCALE } from '../quality';
 
 const [WX, , WZ] = LAYOUT.hoaGiapWall.pos;
 
@@ -32,9 +33,10 @@ const FONT = '"Segoe UI", "Noto Sans", Roboto, Arial, sans-serif';
 
 function drawWall(): CanvasTexture {
   const cv = document.createElement('canvas');
-  cv.width = CANVAS_W;
-  cv.height = CANVAS_H;
+  cv.width = CANVAS_W * TEX_SCALE;
+  cv.height = CANVAS_H * TEX_SCALE;
   const c = cv.getContext('2d')!;
+  c.scale(TEX_SCALE, TEX_SCALE); // vẽ theo toạ độ cũ, độ phân giải nhân TEX_SCALE
   c.fillStyle = '#f3e3bf';
   c.fillRect(0, 0, CANVAS_W, CANVAS_H);
 

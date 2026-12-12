@@ -82,7 +82,7 @@ function Sun() {
   const target = useMemo(() => new Object3D(), []);
   const gl = useThree((s) => s.gl);
   const frame = useRef(0);
-  const mapSize = LOW ? 1024 : 2048;
+  const mapSize = LOW ? 1024 : Math.min(4096, gl.capabilities.maxTextureSize);
   useEffect(() => {
     gl.shadowMap.autoUpdate = false;
     gl.shadowMap.needsUpdate = true;
